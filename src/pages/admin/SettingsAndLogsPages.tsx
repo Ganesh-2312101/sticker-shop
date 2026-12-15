@@ -121,6 +121,7 @@ export const ProfileSettingsPage: React.FC = () => {
   const { profile, signOut, setPinLock } = useAuth();
   const { lang, setLang, t } = useLanguage();
   const [pin, setPin] = useState('');
+  const [pinMsg, setPinMsg] = useState<string | null>(null);
 
   return (
     <div className="space-y-4">
@@ -143,10 +144,31 @@ export const ProfileSettingsPage: React.FC = () => {
         <p className="text-sm font-medium">{t('auth.pin_lock')}</p>
         <div className="flex gap-2">
           <input type="password" inputMode="numeric" maxLength={6} placeholder="4-6 digit PIN" value={pin} onChange={(e) => setPin(e.target.value)} className="flex-1 min-h-[44px] px-3 border border-gray-300 rounded-lg text-sm" />
-          <button type="button" onClick={() => { setPinLock(pin || null); setPin(''); }} className="px-4 min-h-[44px] bg-gray-900 text-white text-xs font-semibold rounded-lg">
+          <button
+            type="button"
+            onClick={() => {
+              if (pin.trim().length < 4) return;
+              setPinLock(pin.trim());
+              setPin('');
+              setPinMsg(lang === 'ta' ? 'PIN சேமிக்கப்பட்டது' : 'PIN saved');
+            }}
+            className="px-4 min-h-[44px] bg-gray-900 text-white text-xs font-semibold rounded-lg"
+          >
             {t('common.save')}
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPinLock(null);
+              setPin('');
+              setPinMsg(lang === 'ta' ? 'PIN நீக்கப்பட்டது' : 'PIN removed');
+            }}
+            className="px-3 min-h-[44px] border border-gray-300 text-gray-700 text-xs font-semibold rounded-lg"
+          >
+            {t('common.delete')}
+          </button>
         </div>
+        {pinMsg && <p className="text-xs text-green-600 font-semibold">{pinMsg}</p>}
       </div>
 
       <button

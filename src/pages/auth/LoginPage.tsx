@@ -6,7 +6,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { supabase } from '../../lib/supabase';
 
 export const LoginPage: React.FC = () => {
-  const { signIn, isPinLocked, unlockPin, session } = useAuth();
+  const { signIn, signOut, isPinLocked, unlockPin, session } = useAuth();
   const { lang, setLang, t } = useLanguage();
   const navigate = useNavigate();
 
@@ -48,7 +48,7 @@ export const LoginPage: React.FC = () => {
     if (unlockPin(pin)) {
       navigate('/');
     } else {
-      setError(t('auth.invalid_credentials'));
+      setError(lang === 'ta' ? 'தவறான PIN' : 'Invalid PIN');
       setPin('');
     }
   };
@@ -89,6 +89,13 @@ export const LoginPage: React.FC = () => {
               className="w-full min-h-[48px] bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg"
             >
               {t('auth.unlock')}
+            </button>
+            <button
+              type="button"
+              onClick={() => signOut()}
+              className="w-full min-h-[44px] text-sm text-gray-600 hover:text-gray-900"
+            >
+              {t('auth.logout')}
             </button>
           </form>
         </div>
