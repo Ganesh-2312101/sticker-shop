@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -10,7 +11,7 @@ import type { Expense, Payment } from '../../types/database';
 export const IncomeExpenseHistoryPage: React.FC<{ defaultTab?: 'income' | 'expense' }> = ({ defaultTab = 'income' }) => {
   const { profile } = useAuth();
   const { lang, t } = useLanguage();
-  const { dataVersion } = useSync();
+  const { dataVersion, bumpDataVersion } = useSync();
 
   const [tab, setTab] = useState<'income' | 'expense'>(defaultTab);
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -21,14 +22,32 @@ export const IncomeExpenseHistoryPage: React.FC<{ defaultTab?: 'income' | 'expen
     if (!profile?.shop_id) return;
     setLoading(true);
     Promise.all([
-      supabase.from('payments').select('*').eq('shop_id', profile.shop_id).order('paid_at', { ascending: false }).limit(100),
-      supabase.from('expenses').select('*, category:expense_categories(*)').eq('shop_id', profile.shop_id).order('expense_date', { ascending: false }).limit(100),
+      supabase.from('payments').select('*').eq('shop_id', profile.shop_id).eq('transaction_status', 'valid').order('paid_at', { ascending: false }).limit(100),
+      supabase.from('expenses').select('*, category:expense_categories(*)').eq('shop_id', profile.shop_id).eq('transaction_status', 'valid').order('expense_date', { ascending: false }).limit(100),
     ]).then(([pRes, eRes]) => {
       if (pRes.data) setPayments(pRes.data as Payment[]);
       if (eRes.data) setExpenses(eRes.data as Expense[]);
       setLoading(false);
     });
   }, [profile?.shop_id, dataVersion]);
+
+  const deletePayment = async (p: Payment) => {
+    if (!window.confirm(t('common.confirm') + '?')) return;
+    await supabase.from('payments').update({ transaction_status: 'cancelled' }).eq('id', p.id);
+    if (p.payment_type === 'full') {
+      await supabase
+        .from('jobs')
+        .update({ work_status: 'cancelled', cancelled_at: new Date().toISOString() })
+        .eq('id', p.job_id);
+    }
+    bumpDataVersion();
+  };
+
+  const deleteExpense = async (e: Expense) => {
+    if (!window.confirm(t('common.confirm') + '?')) return;
+    await supabase.from('expenses').update({ transaction_status: 'cancelled' }).eq('id', e.id);
+    bumpDataVersion();
+  };
 
   return (
     <div className="space-y-4">
@@ -69,9 +88,19 @@ export const IncomeExpenseHistoryPage: React.FC<{ defaultTab?: 'income' | 'expen
                   {formatDateIST(p.paid_at, lang)} {formatTimeIST(p.paid_at)}
                 </p>
               </div>
-              <span className={`font-bold ${p.payment_type === 'refund' ? 'text-red-600' : 'text-green-600'}`}>
-                {p.payment_type === 'refund' ? '-' : '+'}{formatINR(p.amount)}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className={`font-bold ${p.payment_type === 'refund' ? 'text-red-600' : 'text-green-600'}`}>
+                  {p.payment_type === 'refund' ? '-' : '+'}{formatINR(p.amount)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => deletePayment(p)}
+                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                  aria-label={t('common.delete')}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -88,7 +117,17 @@ export const IncomeExpenseHistoryPage: React.FC<{ defaultTab?: 'income' | 'expen
                   {e.description ? ` • ${e.description}` : ''}
                 </p>
               </div>
-              <span className="font-bold text-red-600">-{formatINR(e.amount)}</span>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-red-600">-{formatINR(e.amount)}</span>
+                <button
+                  type="button"
+                  onClick={() => deleteExpense(e)}
+                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                  aria-label={t('common.delete')}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
