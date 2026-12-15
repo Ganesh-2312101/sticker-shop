@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from 'recharts';
-import { Users, Package, FileBarChart, Settings, Activity } from 'lucide-react';
+import { Users, Package, FileBarChart, Settings, Activity, PlusCircle, ClipboardPlus, Clock, IndianRupee, Receipt, Calculator } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -71,6 +71,15 @@ export const AdminDashboard: React.FC = () => {
     count: monthJobs.filter((j) => j.vehicle_type_id === v.id).length,
   }));
 
+  const shopActions = [
+    { to: '/jobs/quick', icon: PlusCircle, label: t('dashboard.new_job'), color: 'bg-green-600 text-white' },
+    { to: '/orders/new', icon: ClipboardPlus, label: t('dashboard.new_order'), color: 'bg-blue-600 text-white' },
+    { to: '/orders/pending', icon: Clock, label: t('dashboard.pending_orders'), color: 'bg-orange-600 text-white' },
+    { to: '/payments/receive', icon: IndianRupee, label: t('dashboard.receive_payment'), color: 'bg-gray-900 text-white' },
+    { to: '/expenses/add', icon: Receipt, label: t('dashboard.add_expense'), color: 'bg-red-600 text-white' },
+    { to: '/closing', icon: Calculator, label: t('dashboard.daily_closing'), color: 'bg-white text-gray-900 border border-gray-300' },
+  ];
+
   const quickLinks = [
     { to: '/customers', icon: Users, label: t('admin.customers') },
     { to: '/inventory', icon: Package, label: t('admin.inventory') },
@@ -122,6 +131,23 @@ export const AdminDashboard: React.FC = () => {
           <p className="text-xs text-gray-600">{t('dashboard.pending_amount')}</p>
           <p className="text-lg font-bold text-red-600">{formatINR(totalOutstanding)}</p>
         </div>
+      </div>
+
+      {/* Shop Quick Actions (for when Admin works in shop) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {shopActions.map((act) => {
+          const Icon = act.icon;
+          return (
+            <Link
+              key={act.to}
+              to={act.to}
+              className={`min-h-[48px] px-3 py-2 rounded-lg font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 ${act.color}`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{act.label}</span>
+            </Link>
+          );
+        })}
       </div>
 
       {/* Vehicle Count Chart */}
