@@ -117,8 +117,8 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="flex flex-col items-center mb-6">
-          <img src="/icons/icon.svg" alt="Shop Logo" className="w-16 h-16 mb-3 rounded-lg" />
-          <h1 className="text-xl font-bold text-gray-900 text-center">{t('app_name')}</h1>
+          <img src="/icons/logo.png" alt="Selvan Stickers Logo" className="w-24 h-24 mb-3 rounded-lg object-contain" />
+          <h1 className="text-xl font-bold text-gray-900 text-center">Selvan Stickers</h1>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">

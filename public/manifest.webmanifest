@@ -1,6 +1,6 @@
 {
-  "name": "Sticker Shop Manager",
-  "short_name": "Sticker Shop",
+  "name": "Selvan Stickers",
+  "short_name": "Selvan Stickers",
   "description": "Real-Time Vehicle Sticker Shop Management System",
   "start_url": "/",
   "display": "standalone",
@@ -9,9 +9,9 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icons/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
